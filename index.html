@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaQuest - La Misión del Agua</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(45deg, #0a0a23, #1a1a5e, #2a2a8a);
+            color: #00ff00;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Matrix Rain Effect */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        /* Gaming Header */
+        .game-header {
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 3px solid #00ff00;
+            padding: 1rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .game-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .game-logo {
+            font-size: 2rem;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .stat {
+            background: rgba(0, 255, 0, 0.1);
+            padding: 0.5rem 1rem;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff00; }
+            to { text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00; }
+        }
+
+        /* Main Game Container */
+        .game-container {
+            margin-top: 100px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .mission-title {
+            text-align: center;
+            font-size: 3rem;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Game Sections */
+        .game-section {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            margin: 2rem 0;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.1), transparent);
+            animation: scan 3s infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .section-title {
+            color: #ffff00;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Quiz Game */
+        .quiz-container {
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #ff00ff;
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
+        }
+
+        .quiz-title {
+            color: #ff00ff;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 15px #ff00ff;
+        }
+
+        .question-container {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question {
+            color: #00ffff;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .answers {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .answer-btn {
+            background: rgba(0, 255, 0, 0.2);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .answer-btn:hover {
+            background: rgba(0, 255, 0, 0.3);
+            transform: translateX(10px);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+
+        .answer-btn.correct {
+            background: rgba(0, 255, 0, 0.5);
+            animation: correctAnswer 1s ease-out;
+        }
+
+        .answer-btn.incorrect {
+            background: rgba(255, 0, 0, 0.5);
+            border-color: #ff0000;
+            animation: incorrectAnswer 1s ease-out;
+        }
+
+        @keyframes correctAnswer {
+            0%, 50%, 100% { transform: scale(1); }
+            25%, 75% { transform: scale(1.1); }
+        }
+
+        @keyframes incorrectAnswer {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #ffff00;
+            margin: 1rem 0;
+            text-shadow: 0 0 10px #ffff00;
+        }
+
+        .next-btn, .restart-btn {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 1rem 0.5rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .next-btn:hover, .restart-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Achievement System */
+        .achievement {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            color: #ffd700;
+            display: none;
+            animation: achievementPop 2s ease-out;
+        }
+
+        .achievement.show {
+            display: block;
+        }
+
+        @keyframes achievementPop {
+            0% { transform: scale(0) rotate(180deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        /* Info Cards Gaming Style */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .info-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            border-radius: 15px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            border-color: #00ffff;
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+        }
+
+        .info-card h3 {
+            color: #00ffff;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .info-card p {
+            color: #ffffff;
+            line-height: 1.6;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 25px;
+            padding: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #00ff00, #00ffff, #ff00ff);
+            height: 20px;
+            border-radius: 15px;
+            width: 0%;
+            transition: width 0.5s ease;
+            animation: progressGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes progressGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(0, 255, 0, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mission-title { font-size: 2rem; }
+            .game-stats { flex-direction: column; gap: 0.5rem; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <canvas class="matrix-bg" id="matrix"></canvas>
+
+    <!-- Game Header -->
+    <header class="game-header">
+        <nav class="game-nav">
+            <div class="game-logo">🎮 AQUA QUEST</div>
+            <div class="game-stats">
+                <div class="stat">NIVEL: <span id="level">1</span></div>
+                <div class="stat">PUNTOS: <span id="points">0</span></div>
+                <div class="stat">MISIONES: <span id="missions">0/5</span></div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="game-container">
+        <h1 class="mission-title">🌊 MISIÓN: SALVAR EL AGUA 🌊</h1>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Quiz Game Section -->
+        <div class="quiz-container">
+            <h2 class="quiz-title">💡 DESAFÍO DE CONOCIMIENTO</h2>
+            <div class="score-display">Puntuación: <span id="score">0</span>/5</div>
+            
+            <!-- Question 1 -->
+            <div class="question-container active" data-question="1">
+                <div class="question">🌍 ¿Qué porcentaje del agua en la Tierra es agua dulce disponible para consumo humano?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-correct="false">10%</button>
+                    <button class="answer-btn" data-correct="false">5%</button>
+                    <button class="answer-btn" data-correct="true">Menos del 1%</button>
+                    <button class="answer-btn" data-correct="false">15%</button>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-container" data-question="2">
+                <div class="question">💧 ¿Cuántos litros de agua se necesitan aproximadamente para producir 1 kg de carne de res?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-correct="false">1,000 litros</button>
+                    <button class="answer-btn" data-correct="false">5,000 litros</button>
+                    <button class="answer-btn" data-correct="true">15,000 litros</button>
+                    <button class="answer-btn" data-correct="false">25,000 litros</button>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-container" data-question="3">
+                <div class="question">🚿 ¿Cuál es la forma más efectiva de ahorrar agua en el hogar?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-correct="false">Ducharse más rápido</button>
+                    <button class="answer-btn" data-correct="true">Reparar fugas inmediatamente</button>
+                    <button class="answer-btn" data-correct="false">Usar menos el inodoro</button>
+                    <button class="answer-btn" data-correct="false">Lavar ropa a mano</button>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="question-container" data-question="4">
+                <div class="question">🏭 ¿Qué industria consume más agua a nivel mundial?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-correct="false">Industria textil</button>
+                    <button class="answer-btn" data-correct="true">Agricultura</button>
+                    <button class="answer-btn" data-correct="false">Industria automotriz</button>
+                    <button class="answer-btn" data-correct="false">Industria tecnológica</button>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="question-container" data-question="5">
+                <div class="question">🌡️ ¿Cómo afecta el cambio climático a los recursos hídricos?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-correct="false">No tiene efecto significativo</button>
+                    <button class="answer-btn" data-correct="false">Solo afecta las temperaturas</button>
+                    <button class="answer-btn" data-correct="true">Altera patrones de lluvia y aumenta sequías</button>
+                    <button class="answer-btn" data-correct="false">Mejora la disponibilidad de agua</button>
+                </div>
+            </div>
+
+            <!-- Bonus Question -->
+            <div class="question-container" data-question="6">
+                <div class="question">🎯 PREGUNTA BONUS: ¿Qué tecnología emergente puede convertir la humedad del aire en agua potable?</div>
+                <div class="answers">
+                    <button class="answer-btn" data-correct="false">Fotosíntesis artificial</button>
+                    <button class="answer-btn" data-correct="true">Generadores atmosféricos de agua</button>
+                    <button class="answer-btn" data-correct="false">Purificadores solares</button>
+                    <button class="answer-btn" data-correct="false">Destiladores magnéticos</button>
+                </div>
+            </div>
+
+            <div class="quiz-controls" style="text-align: center; margin-top: 2rem;">
+                <button class="next-btn" id="nextBtn" style="display: none;">Siguiente</button>
+                <button class="restart-btn" id="restartBtn" style="display: none;">Reiniciar Misión</button>
+            </div>
+
+            <!-- Achievements -->
+            <div class="achievement" id="achievement1">🏆 ¡LOGRO DESBLOQUEADO! - Guardián del Agua Principiante</div>
+            <div class="achievement" id="achievement2">⭐ ¡LOGRO DESBLOQUEADO! - Experto en Conservación</div>
+            <div class="achievement" id="achievement3">🎖️ ¡LOGRO DESBLOQUEADO! - Maestro del Agua</div>
+        </div>
+
+        <!-- Game Info Sections -->
+        <section class="game-section">
+            <h2 class="section-title">⚡ DATOS CRÍTICOS DE LA MISIÓN</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>🔥 ALERTA ROJA</h3>
+                    <p>2.2 mil millones de personas no tienen acceso a agua potable. Tu misión: cambiar esto.</p>
+                </div>
+                <div class="info-card">
+                    <h3>⚠️ ZONA DE PELIGRO</h3>
+                    <p>Una gota que gotea cada segundo desperdicia 19,000 litros al año. ¡Cada segundo cuenta!</p>
+                </div>
+                <div class="info-card">
+                    <h3>🎯 OBJETIVO PRINCIPAL</h3>
+                    <p>El 70% del agua se usa en agricultura. Optimizar este uso puede salvar el planeta.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="game-section">
+            <h2 class="section-title">🛠️ ARSENAL DE SOLUCIONES</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>💎 TECNOLOGÍA AVANZADA</h3>
+                    <p>Desalinización, purificación por UV, y sistemas de filtración cuántica.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🌱 BIOINGENIERÍA</h3>
+                    <p>Plantas modificadas que requieren 50% menos agua para crecer.</p>
+                </div>
+                <div class="info-card">
+                    <h3>🤖 IA Y MONITOREO</h3>
+                    <p>Sensores inteligentes que detectan fugas antes de que ocurran.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const matrix = "AGUA WATER EAU WASSER ACQUA VODA";
+        const matrixArray = matrix.split("");
+        const fontSize = 10;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#0F3';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = matrixArray[Math.floor(Math.random() * matrixArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 50);
+
+        // Quiz Game Logic
+        let currentQuestion = 1;
+        let score = 0;
+        let totalQuestions = 6;
+        let gamePoints = 0;
+
+        const questions = document.querySelectorAll('.question-container');
+        const scoreDisplay = document.getElementById('score');
+        const pointsDisplay = document.getElementById('points');
+        const levelDisplay = document.getElementById('level');
+        const missionsDisplay = document.getElementById('missions');
+        const progressBar = document.getElementById('progressBar');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // Add click event to all answer buttons
+        document.querySelectorAll('.answer-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const isCorrect = this.dataset.correct === 'true';
+                const currentContainer = document.querySelector(`.question-container[data-question="${currentQuestion}"]`);
+                const allBtns = currentContainer.querySelectorAll('.answer-btn');
+                
+                // Disable all buttons
+                allBtns.forEach(button => button.disabled = true);
+                
+                if (isCorrect) {
+                    this.classList.add('correct');
+                    score++;
+                    gamePoints += 100;
+                    updateStats();
+                    showAchievement();
+                } else {
+                    this.classList.add('incorrect');
+                    // Highlight the correct answer
+                    allBtns.forEach(button => {
+                        if (button.dataset.correct === 'true') {
+                            button.classList.add('correct');
+                        }
+                    });
+                }
+                
+                // Show next button after 1 second
+                setTimeout(() => {
+                    nextBtn.style.display = 'inline-block';
+                    if (currentQuestion >= totalQuestions) {
+                        nextBtn.textContent = 'Ver Resultados';
+                    }
+                }, 1000);
+            });
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (currentQuestion < totalQuestions) {
+                // Hide current question
+                document.querySelector(`.question-container[data-question="${currentQuestion}"]`).classList.remove('active');
+                
+                // Show next question
+                currentQuestion++;
+                document.querySelector(`.question-container[data-question="${currentQuestion}"]`).classList.add('active');
+                
+                nextBtn.style.display = 'none';
+                updateProgress();
+            } else {
+                // End of quiz
+                showFinalResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', function() {
+            // Reset game
+            currentQuestion = 1;
+            score = 0;
+            gamePoints = 0;
+            
+            // Reset all buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct', 'incorrect');
+            });
+            
+            // Hide all questions
+            questions.forEach(q => q.classList.remove('active'));
+            
+            // Show first question
+            document.querySelector('.question-container[data-question="1"]').classList.add('active');
+            
+            // Hide buttons
+            nextBtn.style.display = 'none';
+            restartBtn.style.display = 'none';
+            nextBtn.textContent = 'Siguiente';
+            
+            updateStats();
+            updateProgress();
+        });
+
+        function updateStats() {
+            scoreDisplay.textContent = score;
+            pointsDisplay.textContent = gamePoints;
+            levelDisplay.textContent = Math.floor(gamePoints / 300) + 1;
+            missionsDisplay.textContent = `${score}/${totalQuestions}`;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion - 1) / totalQuestions) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function showAchievement() {
+            if (score === 1) {
+                document.getElementById('achievement1').classList.add('show');
+            } else if (score === 3) {
+                document.getElementById('achievement2').classList.add('show');
+            } else if (score === 5) {
+                document.getElementById('achievement3').classList.add('show');
+            }
+        }
+
+        function showFinalResults() {
+            let resultMessage = '';
+            if (score >= 5) {
+                resultMessage = '🏆 ¡MISIÓN COMPLETADA! Eres un verdadero Guardián del Agua.';
+            } else if (score >= 3) {
+                resultMessage = '⭐ ¡Buen trabajo! Tienes conocimientos sólidos sobre conservación del agua.';
+            } else {
+                resultMessage = '💪 ¡Sigue aprendiendo! Cada gota de conocimiento cuenta.';
+            }
+            
+            alert(resultMessage + ` Puntuación final: ${score}/${totalQuestions}`);
+            restartBtn.style.display = 'inline-block';
+            nextBtn.style.display = 'none';
+        }
+
+        // Initialize game
+        updateStats();
+        updateProgress();
+
+        // Window resize handler for matrix
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
